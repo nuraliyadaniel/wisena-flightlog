@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Aircraft Dashboard</title>
+<style>
+  :root{
+    --bg:#0b0e14; --panel:#121722; --panel-border:#1f2635;
+    --text:#e7e9ee; --muted:#8891a3; --accent:#c9a24b;
+    --green:#3ecf8e; --blue:#4a90e2; --red:#e2574a;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);}
+  .app{display:flex;min-height:100vh;}
+  .sidebar{width:220px;background:#0d1119;border-right:1px solid var(--panel-border);padding:20px 14px;flex-shrink:0;position:relative;}
+  .brand{font-weight:700;letter-spacing:1px;font-size:15px;color:var(--accent);margin-bottom:28px;padding-left:6px;}
+  .nav-item{padding:10px 12px;border-radius:8px;color:var(--muted);font-size:14px;margin-bottom:4px;cursor:pointer;user-select:none;}
+  .nav-item:hover{background:#161c29;}
+  .nav-item.active{background:#1a2130;color:var(--text);}
+  .owner-box{position:absolute;bottom:20px;width:190px;padding-top:12px;border-top:1px solid var(--panel-border);font-size:13px;color:var(--muted);}
+  .owner-box .name{color:var(--text);font-weight:500;}
+  .main{flex:1;padding:24px 32px;}
+  .header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;}
+  .header h1{font-size:20px;margin:0 0 4px;}
+  .header p{margin:0;color:var(--muted);font-size:13px;}
+  .tail{background:#1a2130;border:1px solid var(--panel-border);border-radius:8px;padding:8px 14px;font-size:13px;}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px;}
+  .card{background:var(--panel);border:1px solid var(--panel-border);border-radius:12px;padding:18px;}
+  .card-title{display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:.5px;color:var(--accent);margin-bottom:14px;text-transform:uppercase;}
+  .badge{background:rgba(62,207,142,.15);color:var(--green);font-size:11px;padding:3px 10px;border-radius:20px;}
+  .plane-row{display:flex;align-items:center;gap:14px;margin-bottom:14px;}
+  .plane-icon{font-size:28px;}
+  .tail-num{font-size:16px;font-weight:600;}
+  .model{color:var(--muted);font-size:13px;}
+  .stat-row{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:10px;}
+  .stat-row b{color:var(--text);font-weight:500;}
+  .list-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--panel-border);font-size:13px;}
+  .list-item:last-child{border-bottom:none;}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:8px;}
+  .dot.green{background:var(--green);} .dot.amber{background:var(--accent);}
+  .item-sub{color:var(--muted);font-size:12px;}
+  .link{color:var(--accent);font-size:12px;text-decoration:none;display:inline-block;margin-top:12px;background:none;border:none;cursor:pointer;padding:0;}
+  .big-number{font-size:26px;font-weight:600;margin:2px 0;}
+  .donut-row{display:flex;align-items:center;gap:18px;}
+  .donut-legend{font-size:12px;color:var(--muted);line-height:1.8;}
+  .donut-legend b{color:var(--text);}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  td,th{padding:6px 4px;border-bottom:1px solid var(--panel-border);text-align:left;}
+  th{color:var(--muted);font-weight:500;font-size:12px;text-transform:uppercase;}
+  .grid2{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;}
+  .section{display:none;}
+  .section.active{display:block;}
+  input,select{background:#0d1119;border:1px solid var(--panel-border);color:var(--text);border-radius:6px;padding:8px 10px;font-size:13px;width:100%;}
+  label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px;}
+  .form-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px;}
+  .btn{background:var(--accent);color:#1a1200;border:none;border-radius:6px;padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer;}
+  .btn:hover{opacity:.9;}
+  .btn-ghost{background:none;border:1px solid var(--panel-border);color:var(--muted);border-radius:6px;padding:5px 10px;font-size:12px;cursor:pointer;}
+  .btn-ghost:hover{color:var(--red);border-color:var(--red);}
+  .empty{color:var(--muted);font-size:13px;padding:20px 0;text-align:center;}
+  .status{font-size:12px;color:var(--muted);margin-top:8px;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="sidebar">
+    <div class="brand">✈ AEROTRACK</div>
+    <div class="nav-item active" data-section="dashboard">Dashboard</div>
+    <div class="nav-item" data-section="flightlog">Flight log</div>
+    <div class="owner-box">Owner view<br><span class="name">Sample Owner</span></div>
+  </div>
+
+  <div class="main">
+
+    <div id="dashboard" class="section active">
+      <div class="header">
+        <div>
+          <h1>Dashboard overview</h1>
+          <p>Live from flight log &middot; sample aircraft</p>
+        </div>
+        <div class="tail">N123TA</div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <div class="card-title">Aircraft status <span class="badge">Operational</span></div>
+          <div class="plane-row">
+            <span class="plane-icon">✈</span>
+            <div>
+              <div class="tail-num">N123TA</div>
+              <div class="model">Gulfstream G200</div>
+            </div>
+          </div>
+          <div class="stat-row"><span>Location</span><b>Kuala Lumpur, Malaysia</b></div>
+          <div class="stat-row"><span>Total logged hours</span><b id="stat-month-hours">0 hours</b></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Maintenance schedule</div>
+          <div class="list-item"><div><span class="dot amber"></span>A check<div class="item-sub" style="margin-left:16px;">Due in 120 days</div></div><div class="item-sub">27 Sep 2026</div></div>
+          <div class="list-item"><div><span class="dot green"></span>Landing gear overhaul<div class="item-sub" style="margin-left:16px;">Due in 210 days</div></div><div class="item-sub">27 Nov 2026</div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Upcoming inspections</div>
+          <div class="list-item"><span>A check <div class="item-sub">27 Sep 2026</div></span><span>120 days</span></div>
+          <div class="list-item"><span>Pitot static check <div class="item-sub">15 Aug 2026</div></span><span>47 days</span></div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <div class="card-title">Operating cost (logged)</div>
+          <div class="big-number" id="stat-cost">RM 0</div>
+          <div class="item-sub">Sum of logged flight costs</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Total flights logged</div>
+          <div class="big-number" id="stat-flights">0</div>
+          <div class="item-sub">All time</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Utilisation split</div>
+          <div class="donut-row">
+            <svg width="90" height="90" viewBox="0 0 36 36">
+              <circle cx="18" cy="18" r="15.9" fill="none" stroke="#1f2635" stroke-width="4"/>
+              <circle id="donut-arc" cx="18" cy="18" r="15.9" fill="none" stroke="#4a90e2" stroke-width="4"
+                stroke-dasharray="0 100" stroke-dashoffset="25" stroke-linecap="round"/>
+              <text id="donut-pct" x="18" y="21" text-anchor="middle" font-size="8" fill="#e7e9ee" font-weight="600">0%</text>
+            </svg>
+            <div class="donut-legend">
+              Owner use<br><b id="legend-owner">0% (0 hrs)</b><br>
+              Commercial use<br><b id="legend-commercial">0% (0 hrs)</b>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Recent activity</div>
+        <div id="recent-activity"><div class="empty">No flights logged yet.</div></div>
+      </div>
+    </div>
+
+    <div id="flightlog" class="section">
+      <div class="header">
+        <div>
+          <h1>Flight log</h1>
+          <p>Add, edit, or remove flight entries. Saved automatically.</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-title" id="form-title">Log a flight</div>
+        <div class="form-grid">
+          <div><label>Date</label><input type="date" id="f-date"></div>
+          <div><label>Route (from → to)</label><input type="text" id="f-route" placeholder="KUL → SIN"></div>
+          <div><label>Hours flown</label><input type="number" id="f-hours" step="0.1" min="0" placeholder="2.5"></div>
+          <div><label>Cost (RM)</label><input type="number" id="f-cost" step="1" min="0" placeholder="18500"></div>
+          <div><label>Use type</label>
+            <select id="f-type">
+              <option value="Owner">Owner</option>
+              <option value="Commercial">Commercial</option>
+            </select>
+          </div>
+          <div><label>Notes</label><input type="text" id="f-notes" placeholder="Optional"></div>
+        </div>
+        <button class="btn" id="save-btn">Add flight</button>
+        <button class="btn-ghost" id="cancel-btn" style="display:none;margin-left:8px;">Cancel edit</button>
+        <div class="status" id="save-status"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">All flights</div>
+        <table id="flight-table">
+          <thead>
+            <tr><th>Date</th><th>Route</th><th>Hours</th><th>Cost (RM)</th><th>Type</th><th>Notes</th><th></th></tr>
+          </thead>
+          <tbody id="flight-tbody"></tbody>
+        </table>
+        <div id="flight-empty" class="empty" style="display:none;">No flights logged yet. Add one above.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'flights';
+let flights = [];
+let editingId = null;
+
+document.querySelectorAll('.nav-item[data-section]').forEach(el => {
+  el.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item[data-section]').forEach(n => n.classList.remove('active'));
+    el.classList.add('active');
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById(el.dataset.section).classList.add('active');
+  });
+});
+
+function fmtMoney(n){ return 'RM ' + Math.round(n).toLocaleString(); }
+function uid(){ return 'f_' + Date.now() + '_' + Math.random().toString(36).slice(2,7); }
+
+async function loadFlights(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY, false);
+    flights = res && res.value ? JSON.parse(res.value) : [];
+  }catch(e){
+    flights = [];
+  }
+  render();
+}
+
+async function persist(){
+  try{
+    const result = await window.storage.set(STORAGE_KEY, JSON.stringify(flights), false);
+    if(!result){
+      document.getElementById('save-status').textContent = 'Could not save — data may not persist.';
+    }
+  }catch(e){
+    document.getElementById('save-status').textContent = 'Could not save — data may not persist.';
+  }
+}
+
+function render(){
+  renderTable();
+  renderDashboard();
+}
+
+function renderTable(){
+  const tbody = document.getElementById('flight-tbody');
+  const empty = document.getElementById('flight-empty');
+  tbody.innerHTML = '';
+  const sorted = [...flights].sort((a,b) => (b.date||'').localeCompare(a.date||''));
+  if(sorted.length === 0){ empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  sorted.forEach(f => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${f.date || '—'}</td>
+      <td>${f.route || '—'}</td>
+      <td>${(+f.hours || 0).toFixed(1)}</td>
+      <td>${fmtMoney(+f.cost || 0)}</td>
+      <td>${f.type}</td>
+      <td>${f.notes || ''}</td>
+      <td>
+        <button class="btn-ghost" data-edit="${f.id}">Edit</button>
+        <button class="btn-ghost" data-del="${f.id}">Delete</button>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+  tbody.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => startEdit(b.dataset.edit)));
+  tbody.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => deleteFlight(b.dataset.del)));
+}
+
+function renderDashboard(){
+  const totalHours = flights.reduce((s,f) => s + (+f.hours || 0), 0);
+  const totalCost = flights.reduce((s,f) => s + (+f.cost || 0), 0);
+  const ownerHours = flights.filter(f => f.type === 'Owner').reduce((s,f) => s + (+f.hours || 0), 0);
+  const commHours = flights.filter(f => f.type === 'Commercial').reduce((s,f) => s + (+f.hours || 0), 0);
+  const ownerPct = totalHours > 0 ? Math.round((ownerHours/totalHours)*100) : 0;
+  const commPct = totalHours > 0 ? 100 - ownerPct : 0;
+
+  document.getElementById('stat-month-hours').textContent = totalHours.toFixed(1) + ' hours';
+  document.getElementById('stat-cost').textContent = fmtMoney(totalCost);
+  document.getElementById('stat-flights').textContent = flights.length;
+  document.getElementById('donut-pct').textContent = ownerPct + '%';
+  document.getElementById('donut-arc').setAttribute('stroke-dasharray', ownerPct + ' 100');
+  document.getElementById('legend-owner').textContent = ownerPct + '% (' + ownerHours.toFixed(1) + ' hrs)';
+  document.getElementById('legend-commercial').textContent = commPct + '% (' + commHours.toFixed(1) + ' hrs)';
+
+  const recent = document.getElementById('recent-activity');
+  const sorted = [...flights].sort((a,b) => (b.date||'').localeCompare(a.date||'')).slice(0,4);
+  if(sorted.length === 0){
+    recent.innerHTML = '<div class="empty">No flights logged yet.</div>';
+  } else {
+    recent.innerHTML = sorted.map(f =>
+      `<div class="list-item"><span>Flight logged: ${f.route || 'route n/a'}</span><span class="item-sub">${f.date || ''}</span></div>`
+    ).join('');
+  }
+}
+
+function startEdit(id){
+  const f = flights.find(x => x.id === id);
+  if(!f) return;
+  editingId = id;
+  document.getElementById('f-date').value = f.date || '';
+  document.getElementById('f-route').value = f.route || '';
+  document.getElementById('f-hours').value = f.hours || '';
+  document.getElementById('f-cost').value = f.cost || '';
+  document.getElementById('f-type').value = f.type || 'Owner';
+  document.getElementById('f-notes').value = f.notes || '';
+  document.getElementById('form-title').textContent = 'Edit flight';
+  document.getElementById('save-btn').textContent = 'Save changes';
+  document.getElementById('cancel-btn').style.display = 'inline-block';
+  document.getElementById('flightlog').scrollIntoView({behavior:'smooth'});
+}
+
+function resetForm(){
+  editingId = null;
+  document.getElementById('f-date').value = '';
+  document.getElementById('f-route').value = '';
+  document.getElementById('f-hours').value = '';
+  document.getElementById('f-cost').value = '';
+  document.getElementById('f-type').value = 'Owner';
+  document.getElementById('f-notes').value = '';
+  document.getElementById('form-title').textContent = 'Log a flight';
+  document.getElementById('save-btn').textContent = 'Add flight';
+  document.getElementById('cancel-btn').style.display = 'none';
+}
+
+async function deleteFlight(id){
+  flights = flights.filter(f => f.id !== id);
+  await persist();
+  render();
+}
+
+document.getElementById('save-btn').addEventListener('click', async () => {
+  const date = document.getElementById('f-date').value;
+  const route = document.getElementById('f-route').value.trim();
+  const hours = document.getElementById('f-hours').value;
+  const cost = document.getElementById('f-cost').value;
+  const type = document.getElementById('f-type').value;
+  const notes = document.getElementById('f-notes').value.trim();
+
+  if(!date || !route || !hours){
+    document.getElementById('save-status').textContent = 'Date, route, and hours are required.';
+    return;
+  }
+
+  if(editingId){
+    const f = flights.find(x => x.id === editingId);
+    if(f){ Object.assign(f, {date, route, hours, cost, type, notes}); }
+  } else {
+    flights.push({ id: uid(), date, route, hours, cost, type, notes });
+  }
+
+  await persist();
+  document.getElementById('save-status').textContent = 'Saved.';
+  setTimeout(() => { document.getElementById('save-status').textContent = ''; }, 1500);
+  resetForm();
+  render();
+});
+
+document.getElementById('cancel-btn').addEventListener('click', resetForm);
+
+loadFlights();
+</script>
+</body>
+</html>
